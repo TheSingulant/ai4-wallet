@@ -62,6 +62,15 @@ describe("Phase 1 preview UI", () => {
     expect(root.querySelector("[data-testid='posture-not-broadcast']")?.textContent).toBe(
       "NOT BROADCAST",
     );
+    expect(root.querySelector("[data-testid='posture-fixture-only']")?.textContent).toBe(
+      PRODUCT.postureFixtureOnly,
+    );
+    expect(root.querySelector("[data-testid='constraint-provenance']")?.textContent).toBe(
+      PRODUCT.constraintProvenance,
+    );
+    expect(root.querySelector("[data-testid='devnet-balance']")?.textContent).toContain(
+      "unavailable",
+    );
     expect(root.querySelector("[data-testid='custody']")?.textContent).toBe(
       "You sign. AI⁴ cannot move funds.",
     );
