@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { PublicKey } from "@solana/web3.js";
 import { DEVNET_GENESIS_HASH } from "../src/domain/networkAuthority";
 import {
   DISCONNECTED_BALANCE,
@@ -32,7 +33,7 @@ describe("DevNet read-only balance", () => {
 
   it("only reports balance after a matching DevNet genesis read", async () => {
     const getGenesisHash = vi.fn(async () => DEVNET_GENESIS_HASH);
-    const getBalance = vi.fn(async () => 2_500_000_001);
+    const getBalance = vi.fn(async (_key: PublicKey) => 2_500_000_001);
     const result = await readDevnetBalance(PUBLIC_KEY, { getGenesisHash, getBalance });
     expect(result).toMatchObject({
       status: "available",
