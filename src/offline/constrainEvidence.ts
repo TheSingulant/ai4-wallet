@@ -116,7 +116,7 @@ export async function inspectOfflineConstrainArtifact(
     if (bKeys.length !== fieldsBinding.length ||
         !bKeys.every((v, i) => v === fieldsBinding[i])) return refused("binding has unexpected fields");
     if (b.network !== "devnet" || b.asset !== "SOL" || b.action !== "transfer" ||
-        b.amount_sol !== "0.001" || b.destination !== known.destination ||
+        b.amount_sol !== "0.001" || typeof b.destination !== "string" || b.destination !== known.destination ||
         b.lamports !== 1_000_000 || typeof b.sha256 !== "string" ||
         !/^[0-9a-f]{64}$/.test(b.sha256)) return refused("binding parameters mismatch");
     const amount = parseSolAmount(b.amount_sol);
