@@ -1,0 +1,65 @@
+# PROPOSAL ONLY. This file is deliberately outside .github/workflows.
+# Do not enable until a narrowly scoped private-source checkout permission is
+# approved; the default GITHUB_TOKEN cannot access ai4-constrain.
+name: wallet-offline-constrain
+
+on:
+  pull_request:
+    paths:
+      - "src/offline/**"
+      - "scripts/offline-constrain-bridge.py"
+      - "tests/offline-constrain-artifact.test.ts"
+      - ".github/workflows/wallet-offline-constrain.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pinned-firewall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout wallet review code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: wallet
+          persist-credentials: false
+      - name: Checkout pinned public Constrain source (never HEAD)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: TheSingulant/ai4-constrain
+          ref: 0f07169345e0221dae1d3714efef7527436d3d2a
+          path: constrain-src
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22.12.0"
+          cache: npm
+          cache-dependency-path: wallet/package-lock.json
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.11"
+      - name: Install wallet test dependencies
+        working-directory: wallet
+        run: npm ci
+      - name: Install pinned real Constrain evaluator (offline evaluation; no LLM provider)
+        working-directory: wallet
+        run: python -m pip install --no-cache-dir -e ../constrain-src
+      - name: Generate real firewall evidence under CI temp only
+        working-directory: wallet
+        env:
+          AI4_SOLANA_RPC_URL: ""
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/ai4-offline-evidence"
+          for case in clean custody mainnet over_cap; do
+            python scripts/offline-constrain-bridge.py --source-root ../constrain-src --case "$case" > "$RUNNER_TEMP/ai4-offline-evidence/$case.json"
+          done
+      - name: Cross-check Python result with independent TypeScript binding verifier
+        working-directory: wallet
+        env:
+          AI4_OFFLINE_CONSTRAIN_ARTIFACT_DIR: ${{ runner.temp }}/ai4-offline-evidence
+        run: npm test -- tests/offline-constrain-artifact.test.ts
