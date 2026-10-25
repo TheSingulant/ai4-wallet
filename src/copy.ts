@@ -9,6 +9,8 @@ export const PRODUCT = {
   postureDevnetOnly: "DEVNET ONLY",
   postureLocalSignatureOnly: "LOCAL SIGNATURE ONLY",
   postureNotBroadcast: "NOT BROADCAST",
+  postureFixtureOnly: "FIXTURE POLICY ONLY",
+  constraintProvenance: "Constraint source: local fixture, not the live AI⁴ Constrain engine. ALLOW is illustrative and is not an independent authorization.",
   genesisNotChecked: "Genesis: not checked.",
   genesisChecking: "Genesis: checking.",
   genesisVerified: "Genesis verified.",
