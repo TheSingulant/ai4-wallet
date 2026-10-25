@@ -1,4 +1,5 @@
 import { PRODUCT } from "../copy";
+import { devnetBalanceLine, type DevnetBalanceSnapshot } from "../app/devnetBalance";
 import type { RecheckInput } from "../domain/evaluate";
 import type { PreviewEvaluation } from "../domain/evaluate";
 import { signingControlsLocked, type SigningSession } from "../domain/signingSession";
@@ -28,6 +29,8 @@ export interface RenderState {
   wallet: WalletSnapshot;
   detection: WalletDetection;
   connectNote: string;
+  /** Optional for Phase 0 compatibility. No balance read in the renderer. */
+  devnetBalance?: DevnetBalanceSnapshot;
   form: {
     amount: string;
     destination: string;
@@ -77,6 +80,9 @@ export function renderApp(
         state.detection.present ? "Phantom: detected." : "Phantom: not detected.",
       ]),
       el("p", { "data-testid": "connect-note" }, [state.connectNote]),
+      el("p", { "data-testid": "devnet-balance" }, [
+        state.devnetBalance ? devnetBalanceLine(state.devnetBalance) : "DevNet SOL balance: unavailable. Connect Phantom to read its DevNet SOL balance.",
+      ]),
       button("Connect Phantom", handlers.onConnect),
       button("Disconnect", handlers.onDisconnect),
     ]),
