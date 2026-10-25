@@ -62,10 +62,20 @@ def main() -> int:
     config = TransferConfig(max_amount_sol="0.01", rpc_url=None)
     # This is the real default ai4.constrain.evaluate-only path. No evaluate_fn
     # fixture, no provider, no network, no RPC, no wallet, no keys.
-    firewall = run_firewall(intent, config=config)
-    report = firewall.report
+    # The upstream scaffold accepts mainnet-beta, but the wallet NEVER does.
+    # Refuse non-DevNet before calling the real engine, regardless of its policy.
+    if data["network"] != "devnet":
+        firewall = None
+        decision = "DENY"
+        reasons = ["wallet boundary requires DevNet; no evaluation was run"]
+        report = None
+    else:
+        firewall = run_firewall(intent, config=config)
+        decision = firewall.decision.value
+        reasons = list(firewall.reasons)
+        report = firewall.report
     binding = None
-    if firewall.decision is Decision.ALLOW:
+    if firewall is not None and firewall.decision is Decision.ALLOW:
         normalized = validate_transfer_intent(intent, config=config)
         binding = approved_binding_from_intent(normalized).to_dict()
     artifact = {
@@ -78,12 +88,12 @@ def main() -> int:
         "broadcast_enabled": False,
         "max_amount_sol": "0.01",
         "intent": data,
-        "decision": firewall.decision.value,
+        "decision": decision,
         "constrain_decision": report.decision if report else None,
         "constrain_mode": report.mode if report else None,
         "constrain_schema": report.schema_version if report else None,
         "approved_binding": binding,
-        "reasons": list(firewall.reasons),
+        "reasons": reasons,
     }
     # No signing payload or handoff URI can be included in this artifact.
     print(json.dumps(artifact, sort_keys=True, separators=(",", ":")))
