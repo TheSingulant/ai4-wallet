@@ -73,6 +73,21 @@ describe("offline real Constrain artifact contract (does not authorize signing)"
     expect((await inspectOfflineConstrainArtifact(x,"clean")).valid).toBe(false);
   });
 });
+// These records came from the actual ai4-constrain PR #14 GitHub Actions run
+// 40237470642, generated with the real evaluator. They are frozen regression
+// snapshots, NOT fresh execution or cryptographically authenticated receipts.
+describe("captured output from real pinned Constrain engine", () => {
+  it("independently validates all four actual Python artifacts", async () => {
+    for (const name of ["clean", "custody", "mainnet", "over_cap"]) {
+      const url = new URL("./fixtures/real-constrain/" + name + ".json", import.meta.url);
+      const raw = JSON.parse(readFileSync(url, "utf8"));
+      const result = await inspectOfflineConstrainArtifact(raw, name);
+      expect(result.valid, name + ": " + result.reason).toBe(true);
+      expect(result.productDecision).toBe(name === "clean" ? "ALLOW" : "DENY");
+      expect(result.signingAuthorized).toBe(false);
+    }
+  });
+});
 const artifactDir = process.env.AI4_OFFLINE_CONSTRAIN_ARTIFACT_DIR;
 // This test is a true independent-process cross-repo integration check when
 // the offline workflow injects its generated files. It is skipped in normal
