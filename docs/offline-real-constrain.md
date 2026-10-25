@@ -17,7 +17,7 @@ A decision is **not** a signed authorization, an authenticated verifier receipt,
 - Python bridge: `scripts/offline-constrain-bridge.py`, accepts only `--case clean|custody|mainnet|over_cap` and `--source-root`.
 - Output: strict `ai4.wallet.offline-constrain.v0.1` JSON to CI temp, no public API, no credentials, no private keys, no signing or handoff.
 - TypeScript inspector: `src/offline/constrainEvidence.ts`. All parsed results expose `signingAuthorized: false`, regardless of `ALLOW` or `DENY`. It checks the locked input, source SHA, schema, report mode, binding fields and SHA-256.
-- CI: `.github/workflows/wallet-offline-constrain.yml` checks out and installs the actual pinned Constrain source, runs four cases, and independently verifies them via TypeScript.
+- Proposed future CI: `docs/proposed-wallet-cross-repo-ci.yml` describes a direct cross-repository runner, **not enabled** until narrowly scoped private source access is approved. The private Constrain repository instead ran the real evaluator in its companion PR #14; wallet CI validates that run's four captured JSON outputs.
 
 ## Safety and semantic boundaries
 
@@ -33,10 +33,14 @@ A decision is **not** a signed authorization, an authenticated verifier receipt,
 
 Both `ai4-wallet` and `ai4-constrain` are **private**. The normal
 `GITHUB_TOKEN` in the wallet CI cannot checkout a different private repository.
-The direct cross-repository `wallet-offline-constrain` workflow currently
-**fails before tests** with `Repository not found`. This is an authentication
-and ownership boundary, not a test result. Do not bypass it by checking a
-broad-access PAT into the repository or making the source public.
+An experimental direct cross-repository `wallet-offline-constrain` workflow
+**failed before tests** with `Repository not found` (run 40237191459).
+It was removed from the active `.github/workflows` directory and retained as
+`docs/proposed-wallet-cross-repo-ci.yml`, so routine wallet CI does not
+pretend to check an inaccessible private repo or run a guaranteed-failing job.
+This is an authentication and ownership boundary, not a test result. Do not
+bypass it by checking a broad-access PAT into the repository or making the
+source public.
 
 We therefore independently executed the real `run_firewall` path in the
 private Constrain repository's draft PR #14, CI run
@@ -55,7 +59,7 @@ mechanism is available and independently reviewed.
 ## Test and signoff gates
 
 1. Existing wallet `npm test`, `npm run typecheck`, `npm run build`, and `npm run secret-scan`.
-2. Separate cross-repository CI: Python real Constrain evaluator and TypeScript evidence inspector.
+2. Constrain-side CI: real Python evaluator, governing-source pin equivalence and four offline artifacts, plus the wallet CI independent TypeScript validation of captured outputs. A same-run cross-repository check is **not implemented** until private-repository access is authorized.
 3. Independently audit that no `src/main.ts`, `src/app/phase1Session.ts`, or `src/wallet/phantom.ts` modifications are in this PR.
 4. Future, separately reviewed milestone: authenticated, integrity-protected policy decision envelopes bound to **exact Solana transaction message bytes**, explicit expiry, wallet-session context, DevNet genesis, and a trusted evaluator policy identity; reject replay and policy drift. Do **not** wire the current unsigned, offline JSON artifact into `signTransaction`.
 5. Require Principal approval before merge or any deployment.
