@@ -101,7 +101,7 @@ function constraintSection(
 ): HTMLElement {
   const children: Array<Node | string> = [
     el("h2", {}, ["Constraint result"]),
-    el("p", {}, ["Fixture preview. This page does not call the constrain engine."]),
+    el("p", { "data-testid": "constraint-provenance" }, [PRODUCT.constraintProvenance]),
     button("ALLOW fixture", () => handlers.onFixture("allow")),
     button("REVISE fixture", () => handlers.onFixture("revise")),
     button("REFUSE fixture", () => handlers.onFixture("refuse")),
@@ -206,6 +206,7 @@ function postureStrip(): HTMLElement {
     el("p", { "data-testid": "posture-devnet-only" }, [PRODUCT.postureDevnetOnly]),
     el("p", { "data-testid": "posture-local-signature-only" }, [PRODUCT.postureLocalSignatureOnly]),
     el("p", { "data-testid": "posture-not-broadcast" }, [PRODUCT.postureNotBroadcast]),
+    el("p", { "data-testid": "posture-fixture-only" }, [PRODUCT.postureFixtureOnly]),
   ]);
 }
 
