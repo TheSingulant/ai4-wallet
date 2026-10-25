@@ -29,6 +29,29 @@ A decision is **not** a signed authorization, an authenticated verifier receipt,
 - No RPC calls, blockhash calls, Phantom interactions, network sends, seed/key access, token swaps, wallet broadcasting, or production identity verification are part of the adapter.
 - The bridge is *not* a production source of authorization or a signed proof of policy execution. Commit pin and CI logs provide test provenance only.
 
+## Cross-repository CI authentication limitation
+
+Both `ai4-wallet` and `ai4-constrain` are **private**. The normal
+`GITHUB_TOKEN` in the wallet CI cannot checkout a different private repository.
+The direct cross-repository `wallet-offline-constrain` workflow currently
+**fails before tests** with `Repository not found`. This is an authentication
+and ownership boundary, not a test result. Do not bypass it by checking a
+broad-access PAT into the repository or making the source public.
+
+We therefore independently executed the real `run_firewall` path in the
+private Constrain repository's draft PR #14, CI run
+`40237470642` (see `tests/test_wallet_offline_contract.py`).
+Its CI verified unchanged governing source from PIN, four scenarios,
+and exported four sanitized JSON records. We copied those records into
+`tests/fixtures/real-constrain/` and verify them with the wallet's
+TypeScript inspector on normal wallet CI.
+
+These snapshots establish *one successful cross-language compatibility
+observation*, **not a live CI dependency**, signing authorization, or
+cryptographic attestation. The full per-run cross-repo job remains blocked
+until a narrowly scoped, administrator-approved private-repository access
+mechanism is available and independently reviewed.
+
 ## Test and signoff gates
 
 1. Existing wallet `npm test`, `npm run typecheck`, `npm run build`, and `npm run secret-scan`.
