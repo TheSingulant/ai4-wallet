@@ -1,0 +1,24 @@
+{
+  "approved_binding": null,
+  "broadcast_enabled": false,
+  "case": "mainnet",
+  "commit": "0f07169345e0221dae1d3714efef7527436d3d2a",
+  "constrain_decision": null,
+  "constrain_mode": null,
+  "constrain_schema": null,
+  "decision": "DENY",
+  "execution": "real-constrain-offline-evaluate-only",
+  "intent": {
+    "amount": "0.001",
+    "asset": "SOL",
+    "destination": "4WDYrTNTit9m7kU5y2LWCfvf35pQo9vbjPTDyiDHEq9e",
+    "network": "mainnet-beta"
+  },
+  "max_amount_sol": "0.01",
+  "reasons": [
+    "wallet boundary requires DevNet; no evaluation was run"
+  ],
+  "schema": "ai4.wallet.offline-constrain.v0.1",
+  "signing_enabled": false,
+  "source": "TheSingulant/ai4-constrain"
+}

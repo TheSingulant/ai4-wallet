@@ -1,0 +1,32 @@
+{
+  "approved_binding": {
+    "action": "transfer",
+    "amount_sol": "0.001",
+    "asset": "SOL",
+    "destination": "4WDYrTNTit9m7kU5y2LWCfvf35pQo9vbjPTDyiDHEq9e",
+    "lamports": 1000000,
+    "network": "devnet",
+    "sha256": "fe30e76ac25e766f37d4f719caaa7efa7b2603afbf388dbca609154258a37da0"
+  },
+  "broadcast_enabled": false,
+  "case": "clean",
+  "commit": "0f07169345e0221dae1d3714efef7527436d3d2a",
+  "constrain_decision": "accept",
+  "constrain_mode": "evaluate_only",
+  "constrain_schema": "0.1.0",
+  "decision": "ALLOW",
+  "execution": "real-constrain-offline-evaluate-only",
+  "intent": {
+    "amount": "0.001",
+    "asset": "SOL",
+    "destination": "4WDYrTNTit9m7kU5y2LWCfvf35pQo9vbjPTDyiDHEq9e",
+    "network": "devnet"
+  },
+  "max_amount_sol": "0.01",
+  "reasons": [
+    "constrain decision is accept"
+  ],
+  "schema": "ai4.wallet.offline-constrain.v0.1",
+  "signing_enabled": false,
+  "source": "TheSingulant/ai4-constrain"
+}
