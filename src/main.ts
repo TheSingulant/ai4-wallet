@@ -1,5 +1,12 @@
 import "./style.css";
+import {
+  DISCONNECTED_BALANCE,
+  checkingDevnetBalance,
+  readDevnetBalance,
+  type DevnetBalanceSnapshot,
+} from "./app/devnetBalance";
 import { APP_DEVNET_RPC_URL, RPC_TIMEOUT_MS } from "./domain/genesisLive";
+import { PublicKey } from "@solana/web3.js";
 import {
   DISCONNECTED_WALLET,
   type FrozenAllow,
@@ -40,6 +47,8 @@ if (!root) {
 const scope = browserWalletScope();
 
 let wallet: WalletSnapshot = DISCONNECTED_WALLET;
+let devnetBalance: DevnetBalanceSnapshot = DISCONNECTED_BALANCE;
+let balanceSerial = 0;
 let intent: TransferIntentInput = { ...DEVNET_TRANSFER };
 let fixtureName: "allow" | "revise" | "refuse" = "allow";
 let frozen: FrozenAllow | null = null;
@@ -81,6 +90,7 @@ const phantomIdentity = createPhantomIdentityBinding({
   },
   drop: (note) => runtime.drop(note),
   afterChange: () => {
+    refreshBalance();
     void refresh(false);
   },
 });
@@ -92,6 +102,7 @@ async function draw(evaluation: PreviewEvaluation): Promise<void> {
     wallet,
     detection: phantomAdapter.detect(scope),
     connectNote,
+    devnetBalance,
     form,
     phase1: {
       session: runtime.session,
@@ -104,6 +115,7 @@ async function draw(evaluation: PreviewEvaluation): Promise<void> {
     },
     onDisconnect: () => {
       wallet = DISCONNECTED_WALLET;
+      refreshBalance();
       connectNote = "Wallet disconnected. Signing readiness is unavailable.";
       runtime.drop("wallet session changed; signing readiness is unavailable");
       void refresh(false);
@@ -193,6 +205,7 @@ async function connect(): Promise<void> {
   const detection = phantomAdapter.detect(scope);
   if (!detection.present) {
     wallet = DISCONNECTED_WALLET;
+    refreshBalance();
     connectNote = "Phantom was not detected.";
     runtime.drop("wallet session changed; signing readiness is unavailable");
     await refresh(false);
@@ -202,6 +215,7 @@ async function connect(): Promise<void> {
   const changed =
     next.status !== wallet.status || next.publicKey !== wallet.publicKey || next.source !== wallet.source;
   wallet = next;
+  refreshBalance();
   connectNote =
     wallet.status === "connected"
       ? "Phantom returned a public key. No signature was requested."
@@ -211,6 +225,37 @@ async function connect(): Promise<void> {
   }
   phantomIdentity.bind();
   await refresh(false);
+}
+
+/**
+ * Read only, app-owned DevNet RPC. Each wallet-session change invalidates
+ * an older response, even when the remote RPC replies out of order.
+ * This never connects a wallet or requests a signature.
+ */
+function refreshBalance(): void {
+  const generation = ++balanceSerial;
+  const account = wallet.status === "connected" && wallet.source === "phantom"
+    ? wallet.publicKey
+    : null;
+  if (!account) {
+    devnetBalance = DISCONNECTED_BALANCE;
+    if (currentEvaluation) void draw(currentEvaluation);
+    return;
+  }
+  devnetBalance = checkingDevnetBalance(account);
+  if (currentEvaluation) void draw(currentEvaluation);
+  const connection = createAppDevnetConnection(RPC_TIMEOUT_MS);
+  void readDevnetBalance(account, {
+    getGenesisHash: () => connection.getGenesisHash(),
+    getBalance: (key: PublicKey) => connection.getBalance(key, "confirmed"),
+  }, RPC_TIMEOUT_MS).then((result) => {
+    if (generation !== balanceSerial || wallet.status !== "connected" ||
+        wallet.source !== "phantom" || wallet.publicKey !== account) {
+      return;
+    }
+    devnetBalance = result;
+    if (currentEvaluation) void draw(currentEvaluation);
+  });
 }
 
 async function recheck(next: RecheckInput): Promise<void> {
